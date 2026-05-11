@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KnowTomorrow</title>
+  <link rel="shortcut icon" href="images/Logo1.ico" type="image/x-icon"> 
+  <!-- Materialize CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+  <!-- Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Chart.js Annotation Plugin -->
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@1.0.2/dist/chartjs-plugin-annotation.min.js"></script>
+  <!-- TensorFlow.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header-container">
+      <div class="logo-block"><img src="images/Logo.png" alt="Logo"/>
+        <h3 class="center-align teal-text">Know<span class="T">T</span>omorrow</h3>
+      </div>
+      <div class="header-actions">
+        <!-- Theme toggle -->
+        <div class="switch theme-switch">
+          <label>
+            <input type="checkbox" id="themeToggle">
+            <span class="lever"></span>
+            Тёмная тема
+          </label>
+        </div>
+        <a class="waves-effect waves-light modal-trigger" href="#modal1">
+           <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" class="bi bi-grid" viewBox="0 0 16 16">
+  <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zm6.5.5A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5z"/>
+</svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Category Selection -->
+    <div class="card accordion">
+      <div class="card-content accordion-header">
+        <span class="card-title">Выбор категорий <i class="material-icons right">expand_more</i></span>
+      </div>
+      <div class="card-content accordion-content">
+        <form id="categoryForm">
+          <p><label><input type="checkbox" checked="checked" id="cat_wellbeing" /><span>Самочувствие</span></label></p>
+          <p><label><input type="checkbox" checked="checked" id="cat_home" /><span>Отношение дома</span></label></p>
+          <p><label><input type="checkbox" checked="checked" id="cat_work" /><span>Отношение на работе</span></label></p>
+          <p><label><input type="checkbox" checked="checked" id="cat_street" /><span>Отношение на улице</span></label></p>
+          <p><label><input type="checkbox" checked="checked" id="cat_weather" /><span>Погода</span></label></p>
+          <p><label><input type="checkbox" checked="checked" id="cat_inanimate" /><span>Неживая природа</span></label></p>
+          <p><label><input type="checkbox" checked="checked" id="cat_living" /><span>Живая природа</span></label></p>
+        </form>
+      </div>
+    </div>
+
+    
+        <!-- Category Weights -->
+    <div class="card accordion">
+      <div class="card-content accordion-header">
+        <span class="card-title">Настройка весов категорий <i class="material-icons right">expand_more</i></span>
+      </div>
+      <div class="card-content accordion-content">
+        <p>Сумма весов будет автоматически равна 1 (AHP).</p>
+
+        <div class="ahp-hint-wrapper">
+          <div class="ahp-hint-trigger">
+            <span>Как заполнять таблицу?</span>
+            <i class="material-icons">expand_more</i>
+          </div>
+          <div class="ahp-hint-content">
+            <ul>
+              <li>Оцените, насколько критерий в строке важнее (или менее важен) критерия в столбце.</li>
+              <li>Шкала: <strong>1</strong> – равная важность, <strong>3</strong> – умеренное превосходство, <strong>5</strong> – существенное, <strong>7</strong> – значительное, <strong>9</strong> – абсолютное превосходство.</li>
+              <li>Если критерий в столбце важнее, введите обратное значение (например, 1/3 – умеренно менее важен).</li>
+              <li>Заполняйте только верхний треугольник (ячейки с подсказками).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="weights-table-container">
+          <table class="striped" id="pairwiseTable">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Самочувствие</th>
+                <th>Отношение дома</th>
+                <th>Отношение на работе</th>
+                <th>Отношение на улице</th>
+                <th>Погода</th>
+                <th>Неживая природа</th>
+                <th>Живая природа</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Заполняется динамически в main.js -->
+            </tbody>
+          </table>
+        </div>
+        <div class="row">
+          <div class="col s6">
+            <button class="btn waves-effect waves-light teal lighten-2" type="button" onclick="saveWeights()">Сохранить веса</button>
+          </div>
+          <div class="col s6">
+            <button class="btn waves-effect waves-light teal lighten-2" type="button" onclick="recalcHistory()">Пересчитать историю</button>
+          </div>
+        </div>
+        <div id="consistencyInfo" style="margin-top:10px;"></div>
+      </div>
+    </div>
+    </div>
+
+    <!-- Daily Rating -->
+    <div class="card accordion">
+      <div class="card-content accordion-header">
+        <span class="card-title">Оценка дня <i class="material-icons right">expand_more</i></span>
+      </div>
+      <div class="card-content accordion-content">
+        <form id="ratingForm">
+          <div class="input-field">
+            <input type="date" id="rating_date" required>
+            <label for="rating_date">Дата</label>
+          </div>
+          <div class="input-field">
+            <input type="number" id="rating_wellbeing" min="1" max="10">
+            <label for="rating_wellbeing">Самочувствие (1-10)</label>
+          </div>
+          <div class="input-field">
+            <input type="number" id="rating_home" min="1" max="10">
+            <label for="rating_home">Отношение дома (1-10)</label>
+          </div>
+          <div class="input-field">
+            <input type="number" id="rating_work" min="1" max="10">
+            <label for="rating_work">Отношение на работе (1-10)</label>
+          </div>
+          <div class="input-field">
+            <input type="number" id="rating_street" min="1" max="10">
+            <label for="rating_street">Отношение на улице (1-10)</label>
+          </div>
+          <div class="input-field">
+            <input type="number" id="rating_weather" min="1" max="10">
+            <label for="rating_weather">Погода (1-10)</label>
+          </div>
+          <div class="input-field">
+            <input type="number" id="rating_inanimate" min="1" max="10">
+            <label for="rating_inanimate">Неживая природа (1-10)</label>
+          </div>
+          <div class="input-field">
+            <input type="number" id="rating_living" min="1" max="10">
+            <label for="rating_living">Живая природа (1-10)</label>
+          </div>
+          <button class="btn waves-effect waves-light teal" type="submit">Сохранить</button>
+          <button class="btn-flat" type="button" onclick="document.getElementById('ratingForm').reset()">Отмена</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="card accordion">
+      <div class="card-content accordion-header">
+        <span class="card-title">Статистика <i class="material-icons right">expand_more</i></span>
+      </div>
+      <div class="card-content accordion-content">
+        <div class="row">
+          <div class="col s12">
+            <ul class="tabs">
+              <li class="tab col s4"><a class="active" href="#history">История</a></li>
+              <li class="tab col s4"><a href="#analysis">Анализ</a></li>
+              <li class="tab col s4"><a href="#forecast">Прогноз</a></li>
+            </ul>
+          </div>
+          <div id="history" class="col s12">
+            <div class="input-field col s12 m6">
+              <select id="chartSelector" onchange="updateChartDisplay()">
+                <option value="overall" selected>Общая оценка</option>
+                <option value="wellbeing">Самочувствие</option>
+                <option value="home">Отношение дома</option>
+                <option value="work">Отношение на работе</option>
+                <option value="street">Отношение на улице</option>
+                <option value="weather">Погода</option>
+                <option value="inanimate">Неживая природа</option>
+                <option value="living">Живая природа</option>
+              </select>
+              <label>Выберите график</label>
+            </div>
+            <div class="chart-container"><canvas id="historyChart"></canvas></div>
+          </div>
+          <div id="analysis" class="col s12">
+            <div class="chart-container"><canvas id="radarChart"></canvas></div>
+          </div>
+          <div id="forecast" class="col s12">
+            <p>Прогноз на основе анализа последовательности дней (временной ряд).</p>
+            <div class="input-field col s6">
+              <input type="number" id="forecastWindow" min="3" max="30" value="7">
+              <label for="forecastWindow">Глубина анализа (дней)</label>
+            </div>
+            <button class="btn waves-effect waves-light teal" type="button" onclick="makeForecast()">Сделать прогноз</button>
+            <div id="forecastLoading" style="display:none; margin-top:10px;">
+              <div class="progress"><div class="indeterminate"></div></div>
+              <span>Обучение модели...</span>
+            </div>
+            <div id="forecastResult" style="display: none;">
+              <h6>Прогноз:</h6>
+              <p id="forecastText">Идет анализ данных...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="card accordion">
+      <div class="card-content accordion-header">
+        <span class="card-title">История оценок <i class="material-icons right">expand_more</i></span>
+      </div>
+      <div class="card-content accordion-content">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
+          <button class="btn waves-effect waves-light teal modal-trigger" data-target="addRatingModal">Добавить пропущенный день</button>
+          <button class="btn waves-effect waves-light teal lighten-2" onclick="exportData()">Экспорт данных</button>
+          <button class="btn waves-effect waves-light teal lighten-2" onclick="document.getElementById('importFile').click()">Импорт данных</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
+        </div>
+        <div class="history-table-container">
+          <table class="striped">
+            <thead>
+              <tr>
+                <th>Дата</th>
+                <th>Оценка</th>
+                <th>Статус</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody id="historyTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for Adding Rating -->
+    <div id="addRatingModal" class="modal">
+      <div class="modal-content">
+        <h4>Добавить оценку</h4>
+        <form id="modalRatingForm">
+          <div class="input-field">
+            <input type="date" id="modal_date" required>
+            <label for="modal_date">Выберите дату</label>
+          </div>
+          <div class="input-field">
+            <input type="number" id="modal_wellbeing" min="1" max="10">
+            <label for="modal_wellbeing">Самочувствие (1-10)</label>
+          </div>
+          <div class="input-field">
+            <input type="number" id="modal_home" min="1" max="10">
+            <label for="modal_home">Отношение дома (1-10)</label>
+          </div>
+          <div class="input-field">
+            <input type="number" id="modal_work" min="1" max="10">
+            <label for="modal_work">Отношение на работе (1-10)</label>
+          </div>
+          <div class="input-field">
+            <input type="number" id="modal_street" min="1" max="10">
+            <label for="modal_street">Отношение на улице (1-10)</label>
+          </div>
+          <div class="input-field">
+            <input type="number" id="modal_weather" min="1" max="10">
+            <label for="modal_weather">Погода (1-10)</label>
+          </div>
+          <div class="input-field">
+            <input type="number" id="modal_inanimate" min="1" max="10">
+            <label for="modal_inanimate">Неживая природа (1-10)</label>
+          </div>
+          <div class="input-field">
+            <input type="number" id="modal_living" min="1" max="10">
+            <label for="modal_living">Живая природа (1-10)</label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-flat modal-close">Отмена</button>
+        <button class="btn waves-effect waves-light teal modal-close" type="button" onclick="saveRating(true)">Сохранить</button>
+      </div>
+    </div>
+
+    <!-- Info Modal -->
+    <div id="modal1" class="modal">
+      <div class="modal-content">
+        <h4>Информация</h4>
+        <ul id="tabs-swipe-demo" class="tabs">
+          <li class="tab col s3"><a class="active" href="#test-swipe-1">О продукте</a></li>
+          <li class="tab col s3"><a href="#test-swipe-2">Инструкция</a></li>
+          <li class="tab col s3"><a href="#test-swipe-3">Контакты</a></li>
+        </ul>
+        <div id="test-swipe-1" class="col s12">
+          <div id="about">
+            <p class="modal-content">KnowTomorrow — это приложение для ежедневного отслеживания вашего настроения и окружающей среды. Оценивайте свой день по категориям, анализируйте данные и получайте прогнозы для улучшения качества жизни.</p>
+          </div>
+        </div>
+        <div id="test-swipe-2" class="col s12">
+          <div id="instructions">
+            <p class="modal-content">Добро пожаловать в KnowTomorrow! Следуйте этим шагам, чтобы начать использовать приложение:</p>
+            <ol>
+              <li><strong>Выбор категорий:</strong> В разделе "Выбор категорий" отметьте категории, которые вы хотите оценивать ежедневно.</li>
+              <li><strong>Настройка весов:</strong> Заполните таблицу парного сравнения (верхний треугольник). Веса рассчитаются автоматически. Проверьте согласованность.</li>
+              <li><strong>Оценка дня:</strong> В разделе "Оценка дня" выберите дату и оцените категории.</li>
+              <li><strong>История:</strong> Просматривайте, редактируйте, удаляйте записи. Используйте экспорт/импорт для сохранности.</li>
+              <li><strong>Статистика:</strong> Графики истории, радар средних оценок, прогноз на основе последовательности дней.</li>
+            </ol>
+            <p>Если у вас есть вопросы или предложения, свяжитесь с нами через <a href="mailto:ghalut@mail.ru">ghalut@mail.ru</a>.</p>
+          </div>
+        </div>
+        <div id="test-swipe-3" class="col s12">
+          <div id="contacts">
+            <p class="modal-content">Свяжитесь с нами для получения дополнительной информации или с предложениями по улучшению приложения:</p>
+            <p><a href="mailto:ghalut@mail.ru">ghalut@mail.ru</a></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a href="#!" class="modal-close waves-effect waves-green btn-flat">Закрыть</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Materialize JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <!-- Application Logic -->
+  <script src="main.js"></script>
+</body>
+</html>
